@@ -1,3 +1,16 @@
+"""Demonstrate Python classes, dataclasses, and object-model behaviour.
+
+Includes examples of:
+
+- Regular classes and instance/class attributes.
+- Custom and automatically generated __repr__ and __eq__ methods.
+- ClassVar annotations for class-level attributes.
+- Frozen dataclasses and hashable value objects.
+- Mutable instance fields with default_factory.
+- Custom exceptions with additional attributes.
+- Dataclass validation using __post_init__.
+"""
+
 from dataclasses import dataclass, field
 from typing import ClassVar
 

@@ -1,4 +1,4 @@
-from ds_prep.dsa.arrays_hashing import contains_duplicate
+from ds_prep.dsa.arrays_hashing import contains_duplicate, is_anagram
 
 
 def test_contains_duplicate_returns_true_for_duplicate() -> None:
@@ -22,3 +22,19 @@ def test_contains_duplicate_doesnt_change_input_list() -> None:
 
 def test_contains_duplicate_returns_false_for_single_element() -> None:
     assert contains_duplicate([1]) is False
+
+
+def test_is_anagram_returns_true_for_anagram() -> None:
+    assert is_anagram("anagram", "nagaram") is True
+
+
+def test_is_anagram_returns_false_for_same_char_diff_count() -> None:
+    assert is_anagram("anagram", "nagarmm") is False
+
+
+def test_is_anagram_returns_false_for_diff_len() -> None:
+    assert is_anagram("anagram", "nagar") is False
+
+
+def test_is_anagram_returns_true_for_blank_strings() -> None:
+    assert is_anagram("", "") is True

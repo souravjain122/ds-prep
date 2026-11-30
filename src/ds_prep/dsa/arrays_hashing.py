@@ -1,3 +1,6 @@
+from collections import Counter
+
+
 def contains_duplicate(nums: list[int]) -> bool:
     """Return True if any value appears at least twice in nums. LC 217.
 
@@ -19,3 +22,29 @@ def contains_duplicate(nums: list[int]) -> bool:
         seen.add(num)
 
     return False
+
+
+def is_anagram(s: str, t: str) -> bool:
+    """Return True if s and t are anagrams of each other. LC 242.
+
+    Time: O(n) average.
+        Counter builds a frequency dictionary for each string in O(n + m).
+        Comparing the two Counters takes O(k) in the worst case.
+        Since n == m and k <= n, total time is O(n).
+    Space: O(k).
+        Each Counter stores the frequency of distinct characters.
+        k = number of distinct characters.
+
+    Other approaches:
+        Brute: O(n^2) time, O(n) space. Copy t into a list; for each char in s,
+            find it in the list (O(n) scan) and remove it (O(n) shift); return
+            False if any char is missing, else True if the list ends up empty.
+        Sort: O(n log n) time, O(n) space. Sort both strings and compare; after the
+            length check n = m, so O(n log n + m log m) = O(n log n).
+        No import: O(n) time, O(1) space. Count into a dict with d.get(ch, 0) + 1
+            (one +1 pass over s, one -1 pass over t, all counts must end at 0), or a
+            26-slot list indexed by ord(ch) - ord("a").
+    """
+    if len(s) != len(t):
+        return False
+    return Counter(s) == Counter(t)

@@ -1,4 +1,4 @@
-from collections import Counter
+from collections import Counter, defaultdict
 
 
 def contains_duplicate(nums: list[int]) -> bool:
@@ -98,3 +98,41 @@ def can_construct(ransom_note: str, magazine: str) -> bool:
     if len(ransom_note) > len(magazine):
         return False
     return Counter(ransom_note) <= Counter(magazine)
+
+
+def _char_position_groups(text: str) -> list[list[int]]:
+    """Group the positions of each character, in order of first appearance.
+
+    "egg" -> [[0], [1, 2]]: 'e' sits at 0, 'g' at 1 and 2.
+    """
+    positions: defaultdict[str, list[int]] = defaultdict(list)
+    for i, char in enumerate(text):
+        positions[char].append(i)
+    return list(positions.values())
+
+
+def is_isomorphic(s: str, t: str) -> bool:
+    """Return True if s and t are isomorphic. LC 205.
+
+    Isomorphic: the characters of s can be replaced one-to-one to get t, so
+    equal characters in s sit at exactly the same positions as equal characters in t.
+    Implemented by comparing the position groups of both strings.
+
+    Time: O(n).
+        Building the groups is one pass over each string, O(n) + O(m); comparing
+        the two lists touches each stored index once. After the length check n = m.
+    Space: O(n).
+        Each dict has at most k keys, but its lists together hold all n positions,
+        so the total stored is n integers per string (keys x size of each value).
+
+    Other approaches:
+        Two maps: O(n) time, O(k) space (k = distinct characters, <= 256 for ASCII,
+            so O(1)). Walk s and t together with s_to_t and t_to_s; return False if
+            a is already mapped to another b, or b to another a. The reverse map is
+            what catches "badc"/"baba".
+        Brute: O(n^2) time, O(1) space. For every pair (i, j), check
+            s[i] == s[j] if and only if t[i] == t[j].
+    """
+    if len(s) != len(t):
+        return False
+    return _char_position_groups(s) == _char_position_groups(t)

@@ -1,6 +1,12 @@
 import pytest
 
-from ds_prep.dsa.arrays_hashing import can_construct, contains_duplicate, is_anagram, two_sum
+from ds_prep.dsa.arrays_hashing import (
+    can_construct,
+    contains_duplicate,
+    is_anagram,
+    is_isomorphic,
+    two_sum,
+)
 
 
 def test_contains_duplicate_returns_true_for_duplicate() -> None:
@@ -82,3 +88,23 @@ def test_can_construct_returns_false_if_magazine_has_less_char_than_ransom_note(
 
 def test_can_construct_returns_true_for_blank_strings() -> None:
     assert can_construct("", "") is True
+
+
+def test_is_isomorphic_returns_true_for_isomorphic() -> None:
+    assert is_isomorphic("egg", "add") is True
+
+
+def test_is_isomorphic_returns_false_when_one_char_maps_to_two() -> None:
+    assert is_isomorphic("foo", "bar") is False
+
+
+def test_is_isomorphic_returns_false_when_two_chars_map_to_one() -> None:
+    assert is_isomorphic("badc", "baba") is False
+
+
+def test_is_isomorphic_returns_false_for_diff_len() -> None:
+    assert is_isomorphic("ab", "abc") is False
+
+
+def test_is_isomorphic_returns_true_for_blank_strings() -> None:
+    assert is_isomorphic("", "") is True

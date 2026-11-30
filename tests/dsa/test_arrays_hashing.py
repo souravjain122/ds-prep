@@ -5,6 +5,7 @@ from ds_prep.dsa.arrays_hashing import (
     contains_duplicate,
     is_anagram,
     is_isomorphic,
+    missing_number,
     two_sum,
 )
 
@@ -108,3 +109,23 @@ def test_is_isomorphic_returns_false_for_diff_len() -> None:
 
 def test_is_isomorphic_returns_true_for_blank_strings() -> None:
     assert is_isomorphic("", "") is True
+
+
+def test_missing_number_returns_middle_value() -> None:
+    assert missing_number([3, 0, 1]) == 2
+
+
+def test_missing_number_returns_n_when_last_is_missing() -> None:
+    assert missing_number([0, 1]) == 2
+
+
+def test_missing_number_returns_zero_when_zero_is_missing() -> None:
+    assert missing_number([1]) == 0
+
+
+def test_missing_number_single_zero() -> None:
+    assert missing_number([0]) == 1
+
+
+def test_missing_number_returns_zero_for_empty() -> None:
+    assert missing_number([]) == 0

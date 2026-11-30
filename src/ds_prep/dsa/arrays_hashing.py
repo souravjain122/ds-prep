@@ -136,3 +136,27 @@ def is_isomorphic(s: str, t: str) -> bool:
     if len(s) != len(t):
         return False
     return _char_position_groups(s) == _char_position_groups(t)
+
+
+def missing_number(nums: list[int]) -> int:
+    """Return the one number in [0, n] that is missing from nums. LC 268.
+
+    nums holds n distinct numbers from 0..n (n + 1 possible values), so exactly one
+    is absent. 0 + 1 + ... + n = n(n + 1) / 2 (pair 0 with n, 1 with n - 1, ...),
+    and the missing number is that expected sum minus the actual sum.
+
+    Time: O(n). sum(nums) is one pass; the formula is O(1).
+    Space: O(1). Two integers, whatever n is. (Python ints are arbitrary
+        precision, so the sum can't overflow; in C/Java use XOR or long.)
+
+    Other approaches:
+        Brute: O(n^2) time, O(1) space. For each k in range(n + 1), check
+            k not in nums (O(n) list scan) and return the first one missing.
+        Sort: O(n log n) time, O(n) space with sorted(nums). Return the first i
+            where s[i] != i, else n.
+        Set: O(n) time, O(n) space. Build set(nums) once, then check 0..n against it.
+        XOR: O(n) time, O(1) space. XOR every index 0..n and every value; pairs
+            cancel (x ^ x = 0), leaving the missing number. No large intermediate sum.
+    """
+    n = len(nums)
+    return n * (n + 1) // 2 - sum(nums)

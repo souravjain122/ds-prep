@@ -74,3 +74,27 @@ def two_sum(nums: list[int], target: int) -> list[int]:
         seen[num] = i
 
     raise ValueError(f"no two numbers in nums sum to {target}")
+
+
+def can_construct(ransom_note: str, magazine: str) -> bool:
+    """Return True if ransom_note can be generated using characters in magazine. LC 383.
+
+    Time O(n + m):
+        Counter builds a frequency dictionary for each string in O(n + m).
+        Since characters can only be 26 that means comparison is O(1)
+
+    Space O(k):
+        Each Counter stores the frequency of distinct characters.
+        k = number of distinct characters.
+
+    Other approaches:
+        Brute: O(n^2) time, O(n) space. Copy magazine into a list; for each char in ransom_note,
+            find it in the list (O(n) scan) and remove it (O(n) shift); return
+            False if any char is missing, else True.
+
+        Alt: Loop: O(n + m) time, O(k) space.
+            Count both, return False if any note count exceeds the magazine count.
+    """
+    if len(ransom_note) > len(magazine):
+        return False
+    return Counter(ransom_note) <= Counter(magazine)

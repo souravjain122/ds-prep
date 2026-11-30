@@ -1,6 +1,6 @@
 import pytest
 
-from ds_prep.dsa.arrays_hashing import contains_duplicate, is_anagram, two_sum
+from ds_prep.dsa.arrays_hashing import can_construct, contains_duplicate, is_anagram, two_sum
 
 
 def test_contains_duplicate_returns_true_for_duplicate() -> None:
@@ -62,3 +62,23 @@ def test_two_sum_doesnt_use_same_element_twice() -> None:
 
 def test_two_sum_handles_duplicates() -> None:
     assert two_sum([3, 3], 6) == [0, 1]
+
+
+def test_can_construct_returns_true_if_magazine_can_build_ransom_note() -> None:
+    assert can_construct("abc", "abcde") is True
+
+
+def test_can_construct_returns_false_if_magazine_cannot_build_ransom_note() -> None:
+    assert can_construct("abc", "abd") is False
+
+
+def test_can_construct_returns_false_if_magazine_doesnt_have_enough_char() -> None:
+    assert can_construct("abcc", "abcd") is False
+
+
+def test_can_construct_returns_false_if_magazine_has_less_char_than_ransom_note() -> None:
+    assert can_construct("abc", "ab") is False
+
+
+def test_can_construct_returns_true_for_blank_strings() -> None:
+    assert can_construct("", "") is True

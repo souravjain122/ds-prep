@@ -1,4 +1,6 @@
-from ds_prep.dsa.arrays_hashing import contains_duplicate, is_anagram
+import pytest
+
+from ds_prep.dsa.arrays_hashing import contains_duplicate, is_anagram, two_sum
 
 
 def test_contains_duplicate_returns_true_for_duplicate() -> None:
@@ -38,3 +40,25 @@ def test_is_anagram_returns_false_for_diff_len() -> None:
 
 def test_is_anagram_returns_true_for_blank_strings() -> None:
     assert is_anagram("", "") is True
+
+
+def test_two_sum_works() -> None:
+    assert two_sum([1, 2, 3, 4, 5, 6], 10) == [3, 5]
+
+
+def test_two_sum_raises_value_error_on_empty_list() -> None:
+    with pytest.raises(ValueError, match="no two numbers in nums sum to"):
+        two_sum([], 5)
+
+
+def test_two_sum_raises_value_error_on_no_found() -> None:
+    with pytest.raises(ValueError, match="no two numbers in nums sum to"):
+        two_sum([1, 2, 3, 4], 10)
+
+
+def test_two_sum_doesnt_use_same_element_twice() -> None:
+    assert two_sum([3, 2, 4], 6) == [1, 2]
+
+
+def test_two_sum_handles_duplicates() -> None:
+    assert two_sum([3, 3], 6) == [0, 1]

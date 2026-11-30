@@ -48,3 +48,29 @@ def is_anagram(s: str, t: str) -> bool:
     if len(s) != len(t):
         return False
     return Counter(s) == Counter(t)
+
+
+def two_sum(nums: list[int], target: int) -> list[int]:
+    """Return indices of two numbers whose sum is equal to target. LC 1.
+
+    Time: O(n) average
+        Single pass through nums.
+        Dictionary lookup and insertion take O(1) on average.
+
+    Space: O(n)
+        Dictionary stores at most n elements.
+
+    Other approaches:
+        Brute: O(n^2) time, O(1) space. Check every pair i < j (j starts at i + 1)
+    """
+    seen: dict[int, int] = {}
+
+    for i, num in enumerate(nums):
+        complement = target - num
+
+        if complement in seen:
+            return [seen[complement], i]
+
+        seen[num] = i
+
+    raise ValueError(f"no two numbers in nums sum to {target}")

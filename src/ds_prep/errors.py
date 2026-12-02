@@ -31,3 +31,21 @@ class ExternalServiceError(DsPrepError):
 
     exit_code = 69
     retryable = True
+
+
+class StatsError(DsPrepError):
+    """Root of errors raised by statistical functions."""
+
+    pass
+
+
+class InvalidInputError(StatsError, ValueError):
+    """Invalid arguments were passed."""
+
+    exit_code = 65
+
+
+class DegenerateTestError(StatsError):
+    """Raised when a statistical test is undefined."""
+
+    pass

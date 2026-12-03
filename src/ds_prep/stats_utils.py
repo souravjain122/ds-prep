@@ -342,3 +342,73 @@ def welch_ttest(
         confidence_level=float(confidence_level),
         alternative=alternative,
     )
+
+
+def proportion_ci(
+    x: int,
+    n: int,
+    *,
+    confidence_level: float = 0.95,
+) -> ProportionCI:
+    """Calculate a normal-approximation confidence interval for a proportion.
+
+    Boundary proportions (0 or 1) raise DegenerateTestError because
+    the Wald interval collapses to zero width.
+
+    The interval is not clipped to [0, 1]. Consequently, its bounds
+    may fall outside the valid proportion range. This preserves the
+    unmodified Wald interval and its nominal calculation.
+
+    Raises:
+        InvalidInputError: If counts or confidence level are invalid.
+        DegenerateTestError: If the standard error is zero.
+    """
+    # 1. Validate inputs
+    _validate_arm(x, n, arm="sample")
+
+    if not 0 < confidence_level < 1:
+        raise InvalidInputError(
+            f"confidence_level must be between 0 and 1, got {confidence_level}",
+            confidence_level=confidence_level,
+        )
+
+    # 2. Compute sample proportion
+    p = x / n
+
+    # 3. Standard Error
+    se = math.sqrt(p * (1 - p) / n)
+
+    # Exact zero is safe here because p is exactly 0 or 1 when x is 0 or n.
+    if se == 0:
+        raise DegenerateTestError(
+            f"Standard error is zero (proportion={p}, x={x}, n={n})",
+            proportion=p,
+            standard_error=se,
+            x=x,
+            n=n,
+        )
+
+    # 4. Two-sided confidence interval
+    alpha = 1 - confidence_level
+    z_critical = NormalDist().inv_cdf(1 - alpha / 2)
+
+    ci_low = p - z_critical * se
+    ci_high = p + z_critical * se
+
+    # 5. DEBUG logging
+    log.debug(
+        "Proportion CI: proportion=%.4f se=%.6f ci_low=%.4f ci_high=%.4f confidence_level=%.4f",
+        p,
+        se,
+        ci_low,
+        ci_high,
+        confidence_level,
+    )
+
+    return ProportionCI(
+        proportion=float(p),
+        ci_low=float(ci_low),
+        ci_high=float(ci_high),
+        confidence_level=float(confidence_level),
+        method="normal",
+    )

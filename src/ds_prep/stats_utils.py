@@ -1,8 +1,12 @@
 import logging
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Literal
+
+import numpy as np
+from scipy.stats import t
 
 from ds_prep.errors import DegenerateTestError, InvalidInputError
 
@@ -191,5 +195,150 @@ def two_prop_ztest(  # noqa: PLR0913 - standard 4-count interface
         ci_low=ci_low,
         ci_high=ci_high,
         confidence_level=confidence_level,
+        alternative=alternative,
+    )
+
+
+def _validate_sample(values: Sequence[float], *, arm: str) -> np.ndarray:
+    arr = np.asarray(values, dtype=float)
+
+    if arr.ndim != 1:
+        raise InvalidInputError(
+            f"{arm} sample must be one-dimensional",
+            arm=arm,
+        )
+
+    if len(arr) < 2:
+        raise InvalidInputError(
+            f"{arm} sample must contain at least 2 observations, got {len(arr)}",
+            arm=arm,
+            n=len(arr),
+        )
+
+    invalid = ~np.isfinite(arr)
+
+    if np.any(invalid):
+        i = int(np.flatnonzero(invalid)[0])
+        raise InvalidInputError(
+            f"{arm}[{i}] must be finite, got {arr[i]}",
+            arm=arm,
+            index=i,
+            value=float(arr[i]),
+        )
+
+    return arr
+
+
+def welch_ttest(
+    control: Sequence[float],
+    treatment: Sequence[float],
+    *,
+    alternative: Alternative = "two-sided",
+    confidence_level: float = 0.95,
+) -> TTestResult:
+    """Compare treatment and control means using Welch's t-test.
+
+    Returns sample means, treatment-minus-control difference, test
+    statistics, p-value, and a two-sided t-based confidence interval.
+
+    Raises:
+        InvalidInputError: If samples or configuration are invalid.
+        DegenerateTestError: If both samples have zero variance.
+    """
+    # 1. Validate inputs
+    control_arr = _validate_sample(control, arm="control")
+    treatment_arr = _validate_sample(treatment, arm="treatment")
+
+    if alternative not in ("two-sided", "greater", "less"):
+        raise InvalidInputError(
+            f"Invalid alternative: {alternative}",
+            alternative=alternative,
+        )
+
+    if not 0 < confidence_level < 1:
+        raise InvalidInputError(
+            f"confidence_level must be between 0 and 1, got {confidence_level}",
+            confidence_level=confidence_level,
+        )
+
+    # 2. Compute sample means and variances
+    n_c = len(control_arr)
+    n_t = len(treatment_arr)
+
+    mean_c = np.mean(control_arr)
+    mean_t = np.mean(treatment_arr)
+
+    # Explicitly handle constant samples to avoid floating-point
+    # rounding errors producing tiny, nonzero variances.
+    var_c = 0.0 if np.all(control_arr == control_arr[0]) else np.var(control_arr, ddof=1)
+    var_t = 0.0 if np.all(treatment_arr == treatment_arr[0]) else np.var(treatment_arr, ddof=1)
+
+    diff = mean_t - mean_c
+
+    # 3. Unpooled Standard Error
+    se = np.sqrt(var_c / n_c + var_t / n_t)
+
+    # Both samples have zero variance, making the standard error zero
+    # and the Welch t-statistic undefined.
+    if se == 0:
+        raise DegenerateTestError(
+            f"SE is 0 (control var={var_c}, n={n_c}; treatment var={var_t}, n={n_t})",
+            standard_error=float(se),
+            var_c=float(var_c),
+            var_t=float(var_t),
+            n_c=n_c,
+            n_t=n_t,
+        )
+
+    # 4. Welch-Satterthwaite Degrees of Freedom
+    var_mean_c = var_c / n_c
+    var_mean_t = var_t / n_t
+
+    dof = (var_mean_c + var_mean_t) ** 2 / (
+        (var_mean_c**2) / (n_c - 1) + (var_mean_t**2) / (n_t - 1)
+    )
+
+    # 5. T-statistic
+    t_statistic = diff / se
+
+    # 6. P-value
+    if alternative == "two-sided":
+        p_value = 2 * t.sf(abs(t_statistic), df=dof)
+    elif alternative == "greater":
+        p_value = t.sf(t_statistic, df=dof)
+    else:  # less
+        p_value = t.cdf(t_statistic, df=dof)
+
+    # 7. Two-sided confidence interval
+    alpha = 1 - confidence_level
+    t_critical = t.ppf(1 - alpha / 2, df=dof)
+
+    ci_low = diff - t_critical * se
+    ci_high = diff + t_critical * se
+
+    # 8. DEBUG logging
+    log.debug(
+        "Welch t-test: mean_control=%.4f mean_treatment=%.4f "
+        "diff=%.4f t=%.4f df=%.2f p=%.6f alternative=%s",
+        mean_c,
+        mean_t,
+        diff,
+        t_statistic,
+        dof,
+        p_value,
+        alternative,
+    )
+
+    return TTestResult(
+        mean_control=float(mean_c),
+        mean_treatment=float(mean_t),
+        diff=float(diff),
+        t_statistic=float(t_statistic),
+        p_value=float(p_value),
+        degrees_of_freedom=float(dof),
+        standard_error=float(se),
+        ci_low=float(ci_low),
+        ci_high=float(ci_high),
+        confidence_level=float(confidence_level),
         alternative=alternative,
     )

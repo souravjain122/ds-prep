@@ -11,6 +11,7 @@ dependencies = [
     "numpy>=2.5.5",
     "pandas>=3.1.1",
     "polars>=2.2.0",
+    "pyarrow>=26.0.1",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "scipy>=1.18.1",
@@ -41,6 +42,7 @@ ignore = ["PLR2004", "TRY003"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ANN", "PLR2004"]
+"notebooks/**" = ["ANN", "E501", "PT018", "PLR"]
 
 [tool.mypy]
 python_version = "3.12"

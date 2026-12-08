@@ -82,7 +82,7 @@ def _validate_arm(
         )
 
 
-def two_prop_ztest(  # noqa: PLR0913 - standard 4-count interface
+def two_prop_ztest(
     x_c: int,
     n_c: int,
     x_t: int,
